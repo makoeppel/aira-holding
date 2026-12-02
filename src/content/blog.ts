@@ -26,6 +26,11 @@ export type Post = {
   blocks: Block[]
 }
 
+import sizeAccuracy from '@/assets/blog/size-accuracy.png'
+import perDataset from '@/assets/blog/per-dataset.png'
+import examples from '@/assets/blog/examples.png'
+import finetune from '@/assets/blog/finetune.png'
+
 export const posts: Post[] = [
   {
     slug: 'fluxa-foundation-models-on-fpga',
@@ -55,7 +60,7 @@ export const posts: Post[] = [
       },
       {
         type: 'image',
-        src: '/src/assets/blog/size-accuracy.png',
+        src: sizeAccuracy,
         alt: 'Zero-shot error against number of parameters on four datasets of the Chronos benchmark: Fluxa-6K and Fluxa-30K at the far left, Lag-Llama, Chronos and Moirai models further right.',
         caption: 'Zero-shot error (MASE, geometric mean over the four datasets of the Chronos zero-shot benchmark that none of the Fluxa models was trained on: Australian electricity, ERCOT grid load, exchange rates and NN5) against the number of parameters. Filled circles: Fluxa on the FPGA; open circles: before quantisation; squares: published results (Ansari et al., Chronos, 2024). Fluxa-30K on the FPGA (1.28) is more accurate than Lag-Llama with 2.5 million parameters (1.43) and close to LLMTime built on a 70-billion-parameter language model (1.27); before quantisation Fluxa-30K is on the Pareto front (1.15). The seasonal-naive forecast scores 1.21 on these four datasets. *Moirai was pretrained on several of these datasets.'
       },
@@ -125,7 +130,7 @@ export const posts: Post[] = [
       },
       {
         type: 'image',
-        src: '/src/assets/blog/per-dataset.png',
+        src: perDataset,
         alt: 'Per-dataset zero-shot error of Fluxa-6K and Fluxa-30K on the FPGA.',
         caption: 'Zero-shot error (MASE, lower is better) per dataset, both models on the FPGA. Fluxa-30K improves on Fluxa-6K on every dataset. Against the seasonal-naive forecast, Fluxa-30K is better on river flow, Uber pickups, air quality, pedestrian counts and grid load, close on Australian electricity and worse on ATM withdrawals and exchange rates.'
       },
@@ -135,7 +140,7 @@ export const posts: Post[] = [
       },
       {
         type: 'image',
-        src: '/src/assets/blog/examples.png',
+        src: examples,
         alt: 'Four example forecasts of Fluxa-30K on the FPGA with history, outcome, median and 10-90 % band.',
         caption: 'Forecasts of Fluxa-30K, computed as on the FPGA, for one randomly drawn window of four of the unseen datasets: history (grey), what happened (black), median forecast and 10-90 % band (blue). The weekly pattern of the ATM withdrawals is the weakest spot: the model widens its band instead of repeating the pattern.'
       },
@@ -149,7 +154,7 @@ export const posts: Post[] = [
       },
       {
         type: 'image',
-        src: '/src/assets/blog/finetune.png',
+        src: finetune,
         alt: 'Bar chart of test error on the room-climate data for models trained from scratch, from a single-dataset student and from Fluxa-6K.',
         caption: 'Test error (MASE, lower is better) on the room-climate log after training, all models quantised for the FPGA with the same 6-bit weights. Starting from Fluxa-6K is best with all data (1.74 against 1.93 and 1.98) and the gap grows when only 10 % of the training windows are used (2.12 against 2.70 and 2.90).'
       },
