@@ -1,8 +1,55 @@
 <script lang="ts" setup>
-    withDefaults(defineProps<{ title?: string, subtitle?: string }>(), {
-        title: "Let's work together",
-        subtitle: 'Tell us about your facility or project.'
+import { reactive, ref } from 'vue'
+
+withDefaults(defineProps<{ title?: string, subtitle?: string }>(), {
+  title: "Let's work together",
+  subtitle: 'Tell us about your facility or project.'
+})
+
+const contactEndpoint = import.meta.env.VITE_CONTACT_URL || 'https://contact.aira-holding.de/f/contact'
+
+const form = reactive({
+  name: '',
+  email: '',
+  message: '',
+  _gotcha: ''
+})
+
+const status = ref<'idle' | 'sending' | 'success' | 'error'>('idle')
+const feedback = ref('')
+
+async function handleSubmit() {
+  status.value = 'sending'
+  feedback.value = ''
+
+  try {
+    const formData = new FormData()
+    formData.append('name', form.name)
+    formData.append('email', form.email)
+    formData.append('message', form.message)
+    formData.append('_gotcha', form._gotcha)
+
+    const response = await fetch(contactEndpoint, {
+      method: 'POST',
+      body: formData
     })
+
+    const data = await response.json()
+
+    if (!response.ok) {
+      throw new Error(data.detail || 'Something went wrong.')
+    }
+
+    status.value = 'success'
+    feedback.value = data.message || 'Thank you! Your message has been sent.'
+    form.name = ''
+    form.email = ''
+    form.message = ''
+  } catch (err: any) {
+    status.value = 'error'
+    feedback.value = err.message || 'Failed to send message.'
+  }
+}
 </script>
 
 <template>
@@ -25,12 +72,29 @@
           {{ subtitle }}
         </p>
 
-        <form
-          action="https://formspree.io/f/mwvjozjw"
-          method="POST"
-        >
+        <form @submit.prevent="handleSubmit">
+          <input
+            v-model="form._gotcha"
+            type="text"
+            name="_gotcha"
+            style="display: none"
+            tabindex="-1"
+            autocomplete="off"
+          >
+
+          <label class="label">Name</label>
+          <input
+            v-model="form.name"
+            class="input"
+            type="text"
+            name="name"
+            placeholder="Your name"
+            required
+          >
+
           <label class="label">Email</label>
           <input
+            v-model="form.email"
             class="input"
             type="email"
             name="email"
@@ -40,10 +104,12 @@
 
           <label class="label">Message</label>
           <textarea
+            v-model="form.message"
             class="input"
             name="message"
             placeholder="Your message..."
             rows="4"
+            required
           />
 
           <label class="checkbox">
@@ -56,20 +122,24 @@
           </label>
 
           <p class="privacy-text">
-            I have read the <a href="#/imprint">privacy policy</a>. The email address is collected via
-            <a
-              href="https://formspree.io"
-              target="_blank"
-              rel="noopener"
-            >Formspree</a>. You can revoke your consent at any time.
+            I have read the <a href="#/imprint">privacy policy</a>. Your message will be processed directly via our own mail server to respond to your inquiry. You can revoke your consent at any time.
           </p>
 
           <button
             class="button"
             type="submit"
+            :disabled="status === 'sending'"
           >
-            Send message
+            {{ status === 'sending' ? 'Sending...' : 'Send message' }}
           </button>
+
+          <p
+            v-if="feedback"
+            class="status-msg"
+            :class="status"
+          >
+            {{ feedback }}
+          </p>
         </form>
       </div>
     </v-col>
@@ -104,6 +174,10 @@
   font-family: var(--font-display); font-size: 16px; text-transform: uppercase; letter-spacing: 0.5px;
   cursor: pointer; transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
-.button:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--nb-ink); }
-.button:active { transform: translate(4px, 4px); box-shadow: 1px 1px 0 var(--nb-ink); }
+.button:hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--nb-ink); }
+.button:active:not(:disabled) { transform: translate(4px, 4px); box-shadow: 1px 1px 0 var(--nb-ink); }
+.button:disabled { opacity: 0.6; cursor: not-allowed; }
+.status-msg { margin-top: 14px; font-size: 14px; font-weight: 600; }
+.status-msg.success { color: #2e7d32; }
+.status-msg.error { color: #c62828; }
 </style>
