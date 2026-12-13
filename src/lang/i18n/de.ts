@@ -7,6 +7,8 @@ export default {
 		becomeMember: "Mitglied werden",
 		support: "Unterstützen",
 		airaOne: "AIRA One",
+		kolibriStudio: "Kolibri Studio",
+		pricing: "Preise",
 		aboutNav: "Über uns",
 		servicesNav: "Leistungen",
 		projectsNav: "Projekte",

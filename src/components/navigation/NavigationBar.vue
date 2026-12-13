@@ -171,6 +171,22 @@
 			variant: "text"
 		},
 		{
+			text: "buttons.kolibriStudio",
+			key: "kolibriStudio",
+			to: { name: "kolibriStudio" },
+			icon: "mdi-chip",
+			usage: ["navigation", "footer"],
+			variant: "text"
+		},
+		{
+			text: "buttons.pricing",
+			key: "pricing",
+			to: { name: "pricing" },
+			icon: "",
+			usage: ["footer"],
+			variant: "text"
+		},
+		{
 			text: "buttons.imprint",
 			key: "imprint",
 			to: { name: "imprint" },

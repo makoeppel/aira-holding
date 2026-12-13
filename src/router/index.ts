@@ -47,6 +47,16 @@ const router = createRouter({
 			component: () => import('@/views/AiraOneView.vue')
 		},
 		{
+			path: '/kolibri-studio',
+			name: 'kolibriStudio',
+			component: () => import('@/views/KolibriStudioView.vue')
+		},
+		{
+			path: '/pricing',
+			name: 'pricing',
+			component: () => import('@/views/PricingView.vue')
+		},
+		{
 			path: '/imprint',
 			name: 'imprint',
 			// route level code-splitting

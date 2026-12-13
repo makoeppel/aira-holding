@@ -1,0 +1,771 @@
+diff -ruN a/src/components/common/PricingTable.vue b/src/components/common/PricingTable.vue
+--- a/src/components/common/PricingTable.vue	1970-01-01 01:00:00
++++ b/src/components/common/PricingTable.vue	2026-12-10 17:24:14
+@@ -0,0 +1,113 @@
++<script lang="ts" setup>
++    import { plans, packs, studioLinks } from '@/content/studio'
++
++    withDefaults(defineProps<{ showPacks?: boolean }>(), { showPacks: true })
++
++    const perCredit = (price: number, credits: number) => (price / credits).toFixed(3)
++</script>
++
++<template>
++  <div>
++    <v-row class="aira-g">
++      <v-col
++        v-for="p in plans"
++        :key="p.key"
++        cols="12"
++        sm="6"
++        lg="3"
++        class="d-flex"
++      >
++        <div :class="['aira-card', 'aira-card--hover', 'w-100', 'plan-card', p.featured ? 'plan-card--featured' : '']">
++          <span class="aira-card-index">{{ p.featured ? 'MOST POPULAR' : 'PLAN' }}</span>
++          <h3 class="text-h5 font-weight-bold mb-1">
++            {{ p.label }}
++          </h3>
++          <p class="text-body-2 text-medium-emphasis mb-3">
++            {{ p.tagline }}
++          </p>
++          <div class="plan-price mb-1">
++            €{{ p.price }}<span class="plan-per">{{ p.price ? ' / month' : '' }}</span>
++          </div>
++          <p class="text-caption text-medium-emphasis mb-4">
++            {{ p.credits.toLocaleString() }} credits {{ p.price ? 'included every month' : 'to start, topped up monthly' }}
++          </p>
++          <ul class="plan-list mb-5">
++            <li
++              v-for="f in p.features"
++              :key="f"
++            >
++              <v-icon
++                icon="mdi-check"
++                size="small"
++                color="primary"
++              />
++              {{ f }}
++            </li>
++          </ul>
++          <v-btn
++            :color="p.featured ? 'primary' : undefined"
++            :variant="p.featured ? 'flat' : 'outlined'"
++            class="text-none mt-auto"
++            block
++            :href="p.key === 'free' ? studioLinks.signup : studioLinks.buy(`${p.key}_month`)"
++            target="_blank"
++            rel="noopener"
++          >
++            {{ p.key === 'free' ? 'Start free' : `Choose ${p.label}` }}
++          </v-btn>
++        </div>
++      </v-col>
++    </v-row>
++
++    <div
++      v-if="showPacks"
++      class="aira-card mt-8"
++    >
++      <span class="aira-card-index">PAY AS YOU GO</span>
++      <h3 class="text-h6 font-weight-bold mb-3">
++        Credit packs
++      </h3>
++      <v-row>
++        <v-col
++          v-for="k in packs"
++          :key="k.key"
++          cols="12"
++          md="4"
++        >
++          <div class="pack-row">
++            <div>
++              <strong>{{ k.label }}</strong>
++              <div class="text-caption text-medium-emphasis">
++                €{{ k.price }} · €{{ perCredit(k.price, k.credits) }} per credit
++              </div>
++            </div>
++            <v-btn
++              size="small"
++              variant="outlined"
++              class="text-none"
++              :href="studioLinks.buy(k.key)"
++              target="_blank"
++              rel="noopener"
++            >
++              Buy
++            </v-btn>
++          </div>
++        </v-col>
++      </v-row>
++      <p class="text-caption text-medium-emphasis mt-4 mb-0">
++        Prices in EUR including VAT. Payments are processed by Stripe; invoices and cancellation in the Stripe customer portal.
++        1 credit = 1 CPU-core-hour of training, synthesis or place &amp; route.
++      </p>
++    </div>
++  </div>
++</template>
++
++<style scoped>
++.plan-card { display: flex; flex-direction: column; }
++.plan-card--featured { outline: 4px solid rgb(var(--v-theme-primary)); outline-offset: -10px; }
++.plan-price { font-family: 'Archivo Black', 'Arial Black', sans-serif; font-size: 2.4rem; line-height: 1; }
++.plan-per { font-family: 'Space Grotesk', sans-serif; font-size: .9rem; opacity: .7; }
++.plan-list { list-style: none; padding: 0; margin: 0; font-size: .9rem; line-height: 1.45; flex: 1; }
++.plan-list li { display: flex; gap: .4rem; align-items: flex-start; margin-bottom: .35rem; }
++.pack-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border: 2px solid currentColor; padding: .75rem 1rem; }
++</style>
+diff -ruN a/src/components/navigation/NavigationBar.vue b/src/components/navigation/NavigationBar.vue
+--- a/src/components/navigation/NavigationBar.vue	2026-12-10 17:24:14
++++ b/src/components/navigation/NavigationBar.vue	2026-12-10 17:24:14
+@@ -171,6 +171,22 @@
+ 			variant: "text"
+ 		},
+ 		{
++			text: "buttons.kolibriStudio",
++			key: "kolibriStudio",
++			to: { name: "kolibriStudio" },
++			icon: "mdi-chip",
++			usage: ["navigation", "footer"],
++			variant: "text"
++		},
++		{
++			text: "buttons.pricing",
++			key: "pricing",
++			to: { name: "pricing" },
++			icon: "",
++			usage: ["footer"],
++			variant: "text"
++		},
++		{
+ 			text: "buttons.imprint",
+ 			key: "imprint",
+ 			to: { name: "imprint" },
+diff -ruN a/src/content/studio.ts b/src/content/studio.ts
+--- a/src/content/studio.ts	1970-01-01 01:00:00
++++ b/src/content/studio.ts	2026-12-10 17:24:14
+@@ -0,0 +1,95 @@
++// ---------------------------------------------------------------------
++// Kolibri Studio: product page + pricing content.
++// Plans and packs mirror app/src/studio/billing.py (PLANS, PACKS) in the Studio repo;
++// change both together. Payments happen in the Studio (Stripe Checkout): the website
++// only links to sign-up / billing, so it holds no keys.
++// ---------------------------------------------------------------------
++
++export const studioUrl = 'https://mqtt.aira-holding.de'
++
++export const studioLinks = {
++  app: `${studioUrl}/`,
++  signup: `${studioUrl}/signup`,
++  login: `${studioUrl}/login`,
++  pricing: `${studioUrl}/pricing`,
++  // after sign-up / sign-in the Studio opens Stripe Checkout for the chosen item
++  buy: (item: string) => `${studioUrl}/signup?next=${encodeURIComponent(`/billing?buy=${item}`)}`
++}
++
++export type Plan = {
++  key: 'free' | 'pro' | 'academic' | 'team'
++  label: string
++  price: number
++  credits: number
++  tagline: string
++  features: string[]
++  featured?: boolean
++}
++
++export const plans: Plan[] = [
++  {
++    key: 'free', label: 'Free', price: 0, credits: 20, tagline: 'Learn the flow, ship small classifiers.',
++    features: ['Tabular classification: QKeras v3, HGQ2, LUT networks', 'Visual model builder + magnitude pruning',
++      'GateMate, ECP5, iCE40 bitstreams + chip viewer', 'LiteX IDE for the Olimex GateMate A1-EVB',
++      'Fluxa zero-shot forecasting', '1 run at a time']
++  },
++  {
++    key: 'pro', label: 'Pro', price: 29, credits: 300, featured: true, tagline: 'For engineers putting models on hardware.',
++    features: ['Everything in Free', 'Custom Python models (sandboxed)', 'IP export: Quartus, Vivado, plain Verilog + testbench',
++      'Fluxa fine-tuning on your time series', 'Hugging Face teacher distillation (up to 30 M parameters)', '3 runs at a time']
++  },
++  {
++    key: 'academic', label: 'Academic', price: 12, credits: 150, tagline: 'Pro features for universities and labs.',
++    features: ['Everything in Pro', 'Verified university or research-lab address', '2 runs at a time']
++  },
++  {
++    key: 'team', label: 'Team', price: 99, credits: 1200, tagline: 'Shared compute for product teams.',
++    features: ['Everything in Pro', 'Teachers up to 60 M parameters', '6 runs at a time', 'Priority support']
++  }
++]
++
++export const packs = [
++  { key: 'pack_100', label: '100 credits', credits: 100, price: 12 },
++  { key: 'pack_500', label: '500 credits', credits: 500, price: 50 },
++  { key: 'pack_2000', label: '2,000 credits', credits: 2000, price: 170 }
++]
++
++export const studioSteps = [
++  { label: 'Data', desc: 'CSV, Parquet, ROOT, or a built-in set' },
++  { label: 'Model', desc: 'Layer builder, Python code or model zoo' },
++  { label: 'Compress', desc: 'Quantisation + pruning (qkeras-v3)' },
++  { label: 'Train', desc: 'QAT on our workers, live curves' },
++  { label: 'Compile', desc: 'yosys + nextpnr, chip viewer' },
++  { label: 'Verify', desc: 'Bit-exact emulator vs. software' },
++  { label: 'Deploy', desc: 'Bitstream, LiteX SoC or IP core' }
++]
++
++export const studioCapabilities = [
++  { title: 'Visual model builder', icon: 'mdi-layers-triple-outline',
++    text: 'Stack quantised layers, set bit widths per layer and watch the parameter and bit-op estimate update. QKeras v3, HGQ2 (learned bit widths) and LUT networks.' },
++  { title: 'Pruning that shrinks logic', icon: 'mdi-content-cut',
++    text: 'Keras-3 native magnitude pruning from qkeras-v3 with constant or polynomial schedules. Zero weights cost no adders in the generated hardware.' },
++  { title: 'Bring your own Python', icon: 'mdi-language-python',
++    text: 'Write build_model() and, if you like, your own fit(). Code runs in an isolated sandbox without network access; the result compiles like any other model.' },
++  { title: 'Fluxa foundation models', icon: 'mdi-chart-timeline-variant',
++    text: 'Start from Fluxa-6K or Fluxa-30K, time-series foundation models sized for the GateMate. Evaluate zero-shot or fine-tune on your sensor data.' },
++  { title: 'Distil Hugging Face models', icon: 'mdi-flask-outline',
++    text: 'Use a large forecaster such as Mistral AI\'s Timestral as a teacher and distil a student that fits a small FPGA, with quantisation-aware training.' },
++  { title: 'Any FPGA toolchain', icon: 'mdi-chip',
++    text: 'Bitstreams for open FPGAs, or a vendor-neutral IP package: Verilog core, AXI4-Stream and Avalon-ST wrappers, Quartus .qip and Platform Designer, Vivado IP-XACT, self-checking testbench.' }
++]
++
++export const studioTargets = [
++  { target: 'Cologne Chip GateMate (A1-EVB)', output: 'Bitstream, LiteX SoC, browser flashing over WebUSB', flow: 'yosys + nextpnr-himbaechel' },
++  { target: 'Lattice ECP5 / iCE40', output: 'Placed and routed design, chip viewer', flow: 'yosys + nextpnr' },
++  { target: 'Intel (Quartus Prime)', output: 'IP package: .qip, Platform Designer _hw.tcl, Avalon-ST wrapper', flow: 'Verilog-2001 + testbench' },
++  { target: 'AMD (Vivado)', output: 'IP package: IP-XACT component.xml, package_ip.tcl, AXI4-Stream wrapper', flow: 'Verilog-2001 + testbench' },
++  { target: 'Anything else', output: 'Plain Verilog core with documented bit layout', flow: 'Verilog-2001 + testbench' }
++]
++
++export const studioFaq = [
++  { q: 'What is a credit?', a: 'One credit is one CPU-core-hour of training, distillation, synthesis or place & route on our workers. A run reserves its estimate up front and is charged by measured CPU time when it finishes; failed runs cost half, and unused reservation is returned.' },
++  { q: 'Can I cancel?', a: 'Yes. Plans renew monthly and can be cancelled at any time in the Stripe customer portal; you keep the plan until the end of the paid month. Credit packs never expire.' },
++  { q: 'Where does my data go?', a: 'Datasets and runs are stored on AIRA servers in Germany, visible only to your account, and can be deleted at any time. Custom code runs in a sandbox without network access.' },
++  { q: 'Can we run it on our own servers?', a: 'Yes. Kolibri Studio is a Docker / Kubernetes deployment; contact us for an on-premise licence.' }
++]
+diff -ruN a/src/lang/i18n/de.ts b/src/lang/i18n/de.ts
+--- a/src/lang/i18n/de.ts	2026-12-10 17:24:14
++++ b/src/lang/i18n/de.ts	2026-12-10 17:24:14
+@@ -7,6 +7,8 @@
+ 		becomeMember: "Mitglied werden",
+ 		support: "Unterstützen",
+ 		airaOne: "AIRA One",
++		kolibriStudio: "Kolibri Studio",
++		pricing: "Preise",
+ 		aboutNav: "Über uns",
+ 		servicesNav: "Leistungen",
+ 		projectsNav: "Projekte",
+diff -ruN a/src/lang/i18n/en.ts b/src/lang/i18n/en.ts
+--- a/src/lang/i18n/en.ts	2026-12-10 17:24:14
++++ b/src/lang/i18n/en.ts	2026-12-10 17:24:14
+@@ -7,6 +7,8 @@
+ 		becomeMember: "Mitglied werden",
+ 		support: "Unterstützen",
+ 		airaOne: "AIRA One",
++		kolibriStudio: "Kolibri Studio",
++		pricing: "Pricing",
+ 		aboutNav: "About us",
+ 		servicesNav: "Services",
+ 		projectsNav: "Projects",
+diff -ruN a/src/router/index.ts b/src/router/index.ts
+--- a/src/router/index.ts	2026-12-10 17:24:14
++++ b/src/router/index.ts	2026-12-10 17:24:14
+@@ -47,6 +47,16 @@
+ 			component: () => import('@/views/AiraOneView.vue')
+ 		},
+ 		{
++			path: '/kolibri-studio',
++			name: 'kolibriStudio',
++			component: () => import('@/views/KolibriStudioView.vue')
++		},
++		{
++			path: '/pricing',
++			name: 'pricing',
++			component: () => import('@/views/PricingView.vue')
++		},
++		{
+ 			path: '/imprint',
+ 			name: 'imprint',
+ 			// route level code-splitting
+diff -ruN a/src/views/KolibriStudioView.vue b/src/views/KolibriStudioView.vue
+--- a/src/views/KolibriStudioView.vue	1970-01-01 01:00:00
++++ b/src/views/KolibriStudioView.vue	2026-12-10 17:24:14
+@@ -0,0 +1,409 @@
++<script lang="ts" setup>
++    import PricingTable from '@/components/common/PricingTable.vue'
++    import { studioLinks, studioSteps, studioCapabilities, studioTargets, studioFaq } from '@/content/studio'
++
++    // ---------------------------------------------------------------
++    // Kolibri Studio product page: hero -> pipeline -> capabilities ->
++    // Fluxa highlight -> targets -> pricing -> FAQ -> call to action
++    // ---------------------------------------------------------------
++    const scrollTo = (id: string) => {
++        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
++    }
++
++    // hero visual: a quantised 3-layer net, some weights pruned (dashed)
++    const layers = [[0, 1, 2, 3], [0, 1, 2], [0, 1]]
++    const x = (l: number) => 70 + l * 180
++    const y = (l: number, i: number) => 95 + (i - (layers[l].length - 1) / 2) * 48
++    const edges = layers.slice(0, -1).flatMap((a, l) => a.flatMap((i) => layers[l + 1].map((j) => ({
++        x1: x(l), y1: y(l, i), x2: x(l + 1), y2: y(l + 1, j), pruned: (i * 3 + j * 5 + l) % 3 === 0
++    }))))
++</script>
++
++<template>
++  <v-container
++    class="py-0 px-4 px-md-8 studio-page"
++    fluid
++  >
++    <!-- HERO -->
++    <v-row
++      align="center"
++      justify="center"
++      class="hero-row py-12"
++    >
++      <v-col
++        cols="12"
++        md="6"
++        class="pr-md-8"
++      >
++        <div class="aira-tag mb-4">
++          Kolibri Studio
++        </div>
++        <h1 class="aira-hero-title mb-5">
++          From data to
++          <span class="aira-gradient-text">FPGA</span>
++          in one browser tab.
++        </h1>
++        <p class="text-body-1 text-md-h6 text-medium-emphasis mb-8">
++          Build, quantise and prune neural networks, fine-tune the Fluxa time-series foundation models or distil
++          Hugging Face forecasters, and get bit-exact hardware: bitstreams for open FPGAs, or IP cores for Quartus and Vivado.
++        </p>
++        <div class="d-flex flex-wrap ga-3">
++          <v-btn
++            color="primary"
++            size="large"
++            class="text-none"
++            variant="flat"
++            :href="studioLinks.signup"
++            target="_blank"
++            rel="noopener"
++            append-icon="mdi-open-in-new"
++          >
++            Start free
++          </v-btn>
++          <v-btn
++            size="large"
++            class="text-none"
++            variant="outlined"
++            @click="scrollTo('pricing')"
++          >
++            See pricing
++          </v-btn>
++          <v-btn
++            size="large"
++            class="text-none"
++            variant="text"
++            :to="{ name: 'blogPost', params: { slug: 'fluxa-foundation-models-on-fpga' } }"
++          >
++            Read about Fluxa
++          </v-btn>
++        </div>
++        <p class="text-caption text-medium-emphasis mt-4">
++          20 free credits on sign-up · no card needed · already registered?
++          <a
++            :href="studioLinks.login"
++            target="_blank"
++            rel="noopener"
++          >Sign in</a>
++        </p>
++      </v-col>
++      <v-col
++        cols="12"
++        md="6"
++        class="mt-8 mt-md-0"
++      >
++        <div class="aira-card hero-visual">
++          <div class="hero-visual-head">
++            QKeras v3 · 6-bit · 50 % pruned <span class="ms-auto">→ GateMate</span>
++          </div>
++          <svg
++            viewBox="0 0 500 190"
++            width="100%"
++            role="img"
++            aria-label="Illustration: a small quantised network with pruned connections"
++          >
++            <line
++              v-for="(e, k) in edges"
++              :key="'e' + k"
++              :x1="e.x1"
++              :y1="e.y1"
++              :x2="e.x2"
++              :y2="e.y2"
++              :class="e.pruned ? 'edge edge--pruned' : 'edge'"
++            />
++            <g
++              v-for="(a, l) in layers"
++              :key="'l' + l"
++            >
++              <rect
++                v-for="i in a"
++                :key="'n' + l + i"
++                :x="x(l) - 13"
++                :y="y(l, i) - 13"
++                width="26"
++                height="26"
++                :class="['node', `node--${l}`]"
++              />
++            </g>
++          </svg>
++          <div class="d-flex flex-wrap ga-4 text-caption text-medium-emphasis mt-2">
++            <span><span class="legend-swatch bg-edge" /> 6-bit weight</span>
++            <span><span class="legend-swatch bg-pruned" /> pruned (no logic)</span>
++          </div>
++        </div>
++      </v-col>
++    </v-row>
++
++    <!-- PIPELINE -->
++    <v-row class="py-12">
++      <v-col cols="12">
++        <div class="section-head mb-8">
++          <span class="aira-num">01</span>
++          <h2 class="text-h4 font-weight-bold mb-2">
++            Seven steps, one tool
++          </h2>
++          <p class="text-body-1 text-medium-emphasis">
++            The whole ML-to-hardware chain without installing a toolchain. Every run ends with a bit-exact check of the
++            hardware against the software model.
++          </p>
++        </div>
++        <div class="pipeline-wrapper">
++          <div class="pipeline">
++            <div
++              v-for="(step, i) in studioSteps"
++              :key="step.label"
++              class="pipeline-step"
++            >
++              <div :class="['step-circle', i < 3 ? 'step-circle--slate' : i < 5 ? 'step-circle--coral' : 'step-circle--sand']">
++                {{ i + 1 }}
++              </div>
++              <h4 class="step-label">
++                {{ step.label }}
++              </h4>
++              <p class="step-desc">
++                {{ step.desc }}
++              </p>
++            </div>
++          </div>
++        </div>
++      </v-col>
++    </v-row>
++
++    <!-- CAPABILITIES -->
++    <v-row class="py-12">
++      <v-col cols="12">
++        <div class="section-head mb-8">
++          <span class="aira-num">02</span>
++          <h2 class="text-h4 font-weight-bold mb-2">
++            What you can do
++          </h2>
++        </div>
++        <v-row class="aira-g">
++          <v-col
++            v-for="(cap, i) in studioCapabilities"
++            :key="cap.title"
++            cols="12"
++            sm="6"
++            lg="4"
++            class="d-flex"
++          >
++            <div class="aira-card aira-card--hover w-100">
++              <div class="aira-icon-box mb-4">
++                <v-icon
++                  :icon="cap.icon"
++                  color="primary"
++                />
++              </div>
++              <span class="aira-card-index">CAPABILITY 0{{ i + 1 }}</span>
++              <h3 class="text-h6 font-weight-bold mb-2">
++                {{ cap.title }}
++              </h3>
++              <p class="text-body-2 text-medium-emphasis mb-0">
++                {{ cap.text }}
++              </p>
++            </div>
++          </v-col>
++        </v-row>
++      </v-col>
++    </v-row>
++
++    <!-- FLUXA HIGHLIGHT -->
++    <v-row class="py-6">
++      <v-col cols="12">
++        <div class="aira-card aira-card--accent highlight-card">
++          <div class="flex-grow-1">
++            <span class="aira-card-index">PRE-LOADED // FLUXA</span>
++            <h3 class="text-h5 font-weight-bold mb-2">
++              Foundation models that fit a small FPGA
++            </h3>
++            <p class="text-body-2 text-medium-emphasis mb-0">
++              Fluxa-6K and Fluxa-30K are time-series foundation models with 6,000 and 30,000 parameters that run on the
++              Cologne Chip GateMate. Score them zero-shot on your series, fine-tune them with quantisation-aware training,
++              and build the LiteX SoC for the Olimex A1-EVB in the same run.
++            </p>
++          </div>
++          <v-btn
++            color="primary"
++            variant="flat"
++            class="text-none flex-shrink-0"
++            :href="studioLinks.signup"
++            target="_blank"
++            rel="noopener"
++            append-icon="mdi-open-in-new"
++          >
++            Try Fluxa
++          </v-btn>
++        </div>
++      </v-col>
++    </v-row>
++
++    <!-- TARGETS -->
++    <v-row class="py-12">
++      <v-col cols="12">
++        <div class="section-head mb-8">
++          <span class="aira-num">03</span>
++          <h2 class="text-h4 font-weight-bold mb-2">
++            Deploy anywhere
++          </h2>
++          <p class="text-body-1 text-medium-emphasis">
++            Open toolchains end to end, or a vendor-neutral IP core for the tools your team already uses.
++          </p>
++        </div>
++        <div class="aira-table-wrap">
++          <table class="aira-table">
++            <thead>
++              <tr>
++                <th>Target</th>
++                <th>You get</th>
++                <th>Flow</th>
++              </tr>
++            </thead>
++            <tbody>
++              <tr
++                v-for="row in studioTargets"
++                :key="row.target"
++              >
++                <td><strong>{{ row.target }}</strong></td>
++                <td class="text-medium-emphasis">
++                  {{ row.output }}
++                </td>
++                <td class="mono">
++                  {{ row.flow }}
++                </td>
++              </tr>
++            </tbody>
++          </table>
++        </div>
++      </v-col>
++    </v-row>
++
++    <!-- PRICING -->
++    <v-row
++      id="pricing"
++      class="py-12"
++    >
++      <v-col cols="12">
++        <div class="section-head mb-8">
++          <span class="aira-num">04</span>
++          <h2 class="text-h4 font-weight-bold mb-2">
++            Pricing
++          </h2>
++          <p class="text-body-1 text-medium-emphasis">
++            Pay for the compute you use. Plans include monthly credits; packs top up any plan.
++          </p>
++        </div>
++        <PricingTable />
++      </v-col>
++    </v-row>
++
++    <!-- FAQ -->
++    <v-row class="py-12">
++      <v-col cols="12">
++        <div class="section-head mb-8">
++          <span class="aira-num">05</span>
++          <h2 class="text-h4 font-weight-bold mb-2">
++            Questions
++          </h2>
++        </div>
++        <v-row class="aira-g">
++          <v-col
++            v-for="f in studioFaq"
++            :key="f.q"
++            cols="12"
++            md="6"
++            class="d-flex"
++          >
++            <div class="aira-card w-100">
++              <h3 class="text-h6 font-weight-bold mb-2">
++                {{ f.q }}
++              </h3>
++              <p class="text-body-2 text-medium-emphasis mb-0">
++                {{ f.a }}
++              </p>
++            </div>
++          </v-col>
++        </v-row>
++      </v-col>
++    </v-row>
++
++    <!-- CTA -->
++    <v-row class="py-12">
++      <v-col cols="12">
++        <div class="aira-card nb-fill nb-coral cta-banner text-center">
++          <span class="aira-card-index">BUILT ON OPEN SOURCE</span>
++          <h3 class="text-h4 font-weight-bold mb-3">
++            Put your model on hardware today.
++          </h3>
++          <p class="text-body-1 text-medium-emphasis mb-6 mx-auto cta-text">
++            Kolibri Studio builds on qkeras-v3, HGQ2, da4ml, yosys, nextpnr and LiteX. Need it inside your own network,
++            or help mapping a model to your FPGA? We run feasibility studies and on-premise installations.
++          </p>
++          <div class="d-flex flex-wrap justify-center ga-3">
++            <v-btn
++              color="primary"
++              size="large"
++              variant="flat"
++              class="text-none"
++              :href="studioLinks.signup"
++              target="_blank"
++              rel="noopener"
++              append-icon="mdi-open-in-new"
++            >
++              Create a free account
++            </v-btn>
++            <v-btn
++              size="large"
++              variant="outlined"
++              class="text-none"
++              :to="{ name: 'contact' }"
++            >
++              Talk to us
++            </v-btn>
++          </div>
++        </div>
++      </v-col>
++    </v-row>
++  </v-container>
++</template>
++
++<style scoped>
++.studio-page { max-width: 1280px; margin: 0 auto; }
++.hero-row { min-height: calc(90vh - var(--v-layout-top)); }
++.section-head { max-width: 760px; }
++
++.hero-visual { padding: 20px 20px 16px; transform: rotate(-1deg); }
++.hero-visual-head {
++  display: flex; align-items: center; gap: 8px;
++  font-family: var(--font-mono); font-size: 12px; font-weight: 700; text-transform: uppercase;
++  margin: -20px -20px 12px; padding: 10px 16px; background: var(--nb-ink); color: var(--nb-bg);
++}
++.edge { stroke: var(--nb-ink); stroke-width: 2.5; }
++.edge--pruned { stroke: rgba(var(--v-theme-on-surface), 0.25); stroke-width: 1.5; stroke-dasharray: 5 5; }
++.node { stroke: var(--nb-ink); stroke-width: 3; }
++.node--0 { fill: var(--nb-slate); }
++.node--1 { fill: var(--nb-coral); }
++.node--2 { fill: var(--nb-sand); }
++.legend-swatch { display: inline-block; width: 16px; height: 6px; vertical-align: middle; margin-right: 4px; border: 1.5px solid var(--nb-ink); }
++.bg-edge { background: var(--nb-ink); }
++.bg-pruned { background: transparent; border-style: dashed; }
++
++.highlight-card { flex-direction: row; align-items: center; gap: 24px; }
++@media (max-width: 959px) { .highlight-card { flex-direction: column; align-items: flex-start; } }
++
++.pipeline-wrapper { overflow-x: auto; padding: 4px 8px 12px 4px; }
++.pipeline { display: grid; grid-template-columns: repeat(7, minmax(120px, 1fr)); position: relative; min-width: 880px; }
++.pipeline::before { content: ''; position: absolute; top: 26px; left: 7%; right: 7%; border-top: 3px dashed var(--nb-ink); }
++.pipeline-step { text-align: center; padding: 0 8px; position: relative; }
++.step-circle {
++  width: 54px; height: 54px; margin: 0 auto 14px; display: flex; align-items: center; justify-content: center;
++  font-family: var(--font-display); font-size: 20px; color: #1A1A1A;
++  border: 3px solid var(--nb-ink); box-shadow: 4px 4px 0 var(--nb-ink); position: relative; z-index: 1;
++}
++.step-circle--slate { background: var(--nb-slate); }
++.step-circle--coral { background: var(--nb-coral); }
++.step-circle--sand { background: var(--nb-sand); }
++.step-label { font-size: 15px; font-weight: 700; margin-bottom: 4px; text-transform: uppercase; }
++.step-desc { font-size: 13px; opacity: 0.78; line-height: 1.35; }
++.mono { font-family: var(--font-mono); font-size: 13px; }
++.cta-banner { padding: 52px 24px; }
++.cta-text { max-width: 740px; }
++</style>
+diff -ruN a/src/views/PricingView.vue b/src/views/PricingView.vue
+--- a/src/views/PricingView.vue	1970-01-01 01:00:00
++++ b/src/views/PricingView.vue	2026-12-10 17:24:14
+@@ -0,0 +1,68 @@
++<script lang="ts" setup>
++    import PricingTable from '@/components/common/PricingTable.vue'
++    import { studioFaq, studioLinks } from '@/content/studio'
++</script>
++
++<template>
++  <v-container
++    class="py-12 px-4 px-md-8 pricing-page"
++    fluid
++  >
++    <div class="aira-tag mb-4">
++      Kolibri Studio
++    </div>
++    <h1 class="aira-hero-title mb-4">
++      Pricing
++    </h1>
++    <p class="text-body-1 text-md-h6 text-medium-emphasis mb-10 lead">
++      Every account starts on Free with 20 credits. Upgrade for custom Python models, IP export for Quartus and Vivado,
++      Fluxa fine-tuning and Hugging Face distillation. One credit is one CPU-core-hour on our workers.
++    </p>
++    <PricingTable />
++    <v-row class="aira-g mt-10">
++      <v-col
++        v-for="f in studioFaq"
++        :key="f.q"
++        cols="12"
++        md="6"
++        class="d-flex"
++      >
++        <div class="aira-card w-100">
++          <h3 class="text-h6 font-weight-bold mb-2">
++            {{ f.q }}
++          </h3>
++          <p class="text-body-2 text-medium-emphasis mb-0">
++            {{ f.a }}
++          </p>
++        </div>
++      </v-col>
++    </v-row>
++    <div class="d-flex flex-wrap ga-3 mt-10">
++      <v-btn
++        color="primary"
++        variant="flat"
++        size="large"
++        class="text-none"
++        :href="studioLinks.signup"
++        target="_blank"
++        rel="noopener"
++        append-icon="mdi-open-in-new"
++      >
++        Start free
++      </v-btn>
++      <v-btn
++        variant="outlined"
++        size="large"
++        class="text-none"
++        :to="{ name: 'kolibriStudio' }"
++      >
++        About Kolibri Studio
++      </v-btn>
++    </div>
++  </v-container>
++</template>
++
++<style scoped>
++.pricing-page { max-width: 1280px; margin: 0 auto; }
++.lead { max-width: 760px; }
++</style>
