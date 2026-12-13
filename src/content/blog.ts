@@ -30,8 +30,130 @@ import sizeAccuracy from '@/assets/blog/size-accuracy.png'
 import perDataset from '@/assets/blog/per-dataset.png'
 import examples from '@/assets/blog/examples.png'
 import finetune from '@/assets/blog/finetune.png'
+import charbaseSites from '@/assets/blog/charbase-sites.png'
+import charsagePredObs from '@/assets/blog/charsage-pred-obs.png'
 
 export const posts: Post[] = [
+  {
+    slug: 'charbase',
+    title: 'CharBase: 63,109 biochar experiments in one database',
+    author: 'Marius Snella Köppel',
+    date: 'December 2026',
+    tags: ['CharBase', 'Biochar', 'Data', 'Meta-analysis'],
+    excerpt: 'CharBase brings the comparison-level data behind 44 biochar meta-analyses into one harmonised, searchable database: 63,109 biochar-vs-control comparisons for 188 outcomes, from crop yield and soil pH to greenhouse gases and contaminants.',
+    status: 'published',
+    blocks: [
+      { type: 'p', text: 'Whether biochar raises crop yields, lowers N₂O emissions or binds heavy metals has been tested in thousands of field, pot and incubation experiments. Meta-analyses condense this evidence into one average effect per question, and Schmidt et al. (2021) reviewed 26 of them for GCB Bioenergy. But behind every average sit hundreds of individual comparisons, scattered across supplementary spreadsheets, PDFs and data repositories in as many formats as there are papers. Nobody can query them together.' },
+      { type: 'p', text: 'Today we open CharBase at charbase.aira-holding.de: a harmonised database of the comparison-level data behind biochar meta-analyses, with an explorer, a world map of the experimental sites and a prediction tool.' },
+      {
+        type: 'ul',
+        items: [
+          '63,109 biochar-vs-control comparisons for 188 outcomes in 15 categories: yield and plant growth, microbial biomass and enzymes, water and bulk density, soil organic matter, phosphorus and nitrogen, heavy metals, methane, N₂O and nitrate, organic contaminants, soil chemistry, soil structure, plant stress, functional genes and soil CO₂.',
+          '44 meta-analyses with comparison-level data: the 7 of the 26 reviewed by Schmidt et al. (2021) that published it, and 37 meta-analyses published since 2021 that we found in a systematic search. In total 200 meta-analyses are registered, the rest with their summary effects, subgroups or study lists.',
+          'Every comparison carries its effect size as a log response ratio and up to 31 harmonised covariates on the biochar (feedstock, pyrolysis temperature, pH, carbon, surface area, application rate), the soil, the experiment and the site.',
+          '1,657 primary-study identifiers and 1,308 georeferenced sites, and every record points back to the source file, table and row it came from.'
+        ]
+      },
+      {
+        type: 'image',
+        src: charbaseSites,
+        alt: 'World map of the CharBase experimental sites, coloured by outcome category; most sites are in China, Europe, North America and East Africa.',
+        caption: 'The 1,308 georeferenced sites in CharBase, coloured by outcome category; marker size scales with the number of comparisons. The evidence is concentrated in China, Europe and North America, and thin in Africa, South America and Central Asia.'
+      },
+      { type: 'h2', text: 'How CharBase was built' },
+      { type: 'p', text: 'For each meta-analysis we downloaded the supplementary material and converted every row-level table into one record per biochar-vs-control comparison, with the effect expressed as ln(biochar / control) and covariates converted to common units and classes. Raw values are kept next to the harmonised ones. Meta-analyses published since 2021 were identified in OpenAlex (279 records screened, 174 included). Screening and the first versions of the parsers were assisted by AI tools; every dataset was checked against the numbers reported in its paper.' },
+      { type: 'p', text: 'The same field trial is often included in several meta-analyses. CharBase links comparisons to their primary studies, flags overlap between meta-analyses and removes the 5,861 duplicate comparisons before any statistics across datasets. Without this step, models look much better than they are (more on that in our CharSage post).' },
+      { type: 'h2', text: 'Cleaning what the supplements got wrong' },
+      { type: 'p', text: 'Published supplements contain errors, and a database that pools them makes them visible. Our map showed experiments in the middle of the Atlantic: a Brazilian site near Brasília had been coded as northern latitude, and a Zambian field study had been placed in the South Atlantic in one supplement and copied from there into another. We checked every site against country boundaries: 124 comparisons got corrected coordinates (sign errors with an unambiguous fix), 356 had coordinates that could not be repaired and were removed, and 138 near coasts or borders are flagged as approximate. Every change is recorded in the data, with the original value.' },
+      { type: 'h2', text: 'What you can do with it' },
+      {
+        type: 'ul',
+        items: [
+          'Explore: filter by outcome, meta-analysis, feedstock, soil, climate or experiment type and get random-effects means and forest plots on the fly.',
+          'Map: see where the evidence for an outcome comes from.',
+          'Meta-analyses and studies: one page per meta-analysis with its effects, subgroups and primary studies, and which other meta-analyses share them.',
+          'Predict: CharSage v0, our baseline models, with the comparable CharBase evidence shown next to every prediction.'
+        ]
+      },
+      { type: 'h2', text: 'Access and licence' },
+      { type: 'p', text: 'The explorer, map and prediction tool are free to use. The complete database (SQLite, CSV and Parquet, with data dictionary and source attribution) can be downloaded under the CharBase Non-Commercial Research Licence for research and teaching. Each source dataset keeps its own licence, and the original meta-analyses must be cited. For commercial use, please contact us.' },
+      { type: 'h2', text: 'Why we build it' },
+      { type: 'p', text: 'Data from the biochar sector is available but limited by access, as we argued in our post on an AI-optimized biochar industry. CharBase is our first step to change that for published research: one place where the evidence can be compared, checked and used to train models. It is the data foundation of CharSage, our project to predict what biochar does in a given soil, crop and climate. If you are the author of a meta-analysis or field trial whose data are not yet in CharBase, or you operate trials yourself, we would like to hear from you.' },
+      {
+        type: 'links',
+        items: [
+          { label: 'CharBase explorer', url: 'https://charbase.aira-holding.de' },
+          { label: 'Download and licence', url: 'https://charbase.aira-holding.de/download' },
+          { label: 'Schmidt et al. (2021), Biochar in agriculture – a systematic review of 26 global meta-analyses', url: 'https://doi.org/10.1111/gcbb.12889' },
+          { label: 'CharSage v0 on Hugging Face', url: 'https://huggingface.co/aira-holding/CharSage-v0' }
+        ]
+      },
+      {
+        type: 'note',
+        items: [
+          'CharBase compiles data published by the authors of the meta-analyses and of the primary studies; please cite them. Transcription and parsing errors are possible: every record points to its source, so please report what you find.'
+        ]
+      }
+    ]
+  },
+  {
+    slug: 'charsage',
+    title: 'CharSage v0: what 53,000 biochar comparisons can and cannot predict',
+    author: 'Marius Snella Köppel',
+    date: 'December 2026',
+    tags: ['CharSage', 'Biochar', 'Machine learning', 'Hugging Face'],
+    excerpt: 'CharSage v0 is a set of 81 baseline models trained on CharBase to predict how biochar changes crop yield, soil properties and emissions. They fit the published studies well, but most do not yet transfer to new studies. We release them, with the honest numbers, as the benchmark a CharSage foundation model has to beat.',
+    status: 'published',
+    blocks: [
+      { type: 'p', text: 'CharSage is our project to predict what biochar does in a given soil, crop and climate, so that biochar can be designed for its application instead of tested by trial and error. With CharBase we now have the data to try: 63,109 published biochar-vs-control comparisons with up to 31 covariates each.' },
+      { type: 'p', text: 'Today we release CharSage v0 on Hugging Face: 81 gradient-boosted tree models (LightGBM), one per outcome, from crop yield and soil pH to N₂O emission and heavy-metal uptake. The 45 models with the most data also run in your browser on charbase.aira-holding.de/predict. The weights are free for non-commercial use (CC BY-NC 4.0).' },
+      {
+        type: 'ul',
+        items: [
+          'Within the published studies the models work: with random cross-validation folds the median R² is 0.34, and 28 of the 81 models reach R² ≥ 0.4.',
+          'For studies they have never seen, most do not: with whole primary studies held out, the median R² is −0.05. Four outcomes transfer: soil pH (R² 0.22), soil organic matter (0.17), available phosphorus (0.12) and plant P uptake (0.11).',
+          'Crop yield, the outcome with the most data (5,121 comparisons from 806 studies), reaches R² 0.45 within studies but only 0.03 on new ones.',
+          'One model for all outcomes reaches R² 0.55 with random folds but 0.19 on held-out studies, against 0.17 for simply predicting the average effect of each outcome.'
+        ]
+      },
+      {
+        type: 'image',
+        src: charsagePredObs,
+        alt: 'Predicted against observed effects for soil pH, soil organic matter, crop yield and N2O emission, with random cross-validation (top) and with whole studies held out (bottom).',
+        caption: 'Predicted against observed log response ratios. Top: random 5-fold cross-validation, where rows of the same study can be in training and test. Bottom: whole primary studies held out. For soil pH and soil organic matter the models keep part of their skill on new studies; for crop yield and N₂O the predictions collapse towards the average effect.'
+      },
+      { type: 'h2', text: 'Why the honest number is the leave-study-out score' },
+      { type: 'p', text: 'Comparisons from the same experiment share soil, climate and management. If some of them are in the training data, a model can recognise the experiment and look accurate without having learned anything that transfers. A new site is a new study, so we hold out whole studies. We also remove comparisons that appear in more than one meta-analysis: without that step, the same trial ends up in training and test under different names. For fungal biomass this alone turns a held-out R² of 0.32 into 0.06, for bacterial biomass 0.30 into 0.01.' },
+      { type: 'h2', text: 'A worked example' },
+      { type: 'p', text: 'Wheat on a neutral soil (pH 7), 1 t/ha of wood biochar: CharSage v0 predicts +13.4 % yield. The model starts from the average effect in its training data, +18.8 %, because most published trials were done where biochar helps most: acidic, weathered, often tropical soils. A low dose barely moves the prediction, because only 3 % of the crop-yield comparisons use 2 t/ha or less. The comparable evidence tells a more sober story:' },
+      {
+        type: 'table',
+        head: ['CharBase crop-yield comparisons (duplicates removed)', 'comparisons', 'median effect', 'no yield gain'],
+        rows: [
+          ['all', '5,127', '+10.7 %', '20 %'],
+          ['wheat, soil pH 6.3–7.8', '173', '+6.0 %', '35 %'],
+          ['wheat, latitude 40–60°', '35', '+4.7 %', '29 %']
+        ],
+        caption: 'What the comparisons closest to the example reported. The prediction tool now shows this evidence next to every prediction, requires the site location, and displays the model\'s starting value.'
+      },
+      { type: 'h2', text: 'From baseline to foundation model' },
+      { type: 'p', text: 'The gap between within-study and new-study performance persists although we used 8.5 times more data than in our first version. More comparisons of the same kind will not close it. What is missing are the variables that make sites differ: measured soil properties, biochar characterisation, weather during the trial, and management. That is where CharSage goes next: richer covariates, models that learn across outcomes and report their uncertainty, and data from operators and field trials pooled under fair rules, as in our AI COOP concept. CharSage v0 is the benchmark every next version has to beat on held-out studies.' },
+      {
+        type: 'links',
+        items: [
+          { label: 'CharSage v0 on Hugging Face', url: 'https://huggingface.co/aira-holding/CharSage-v0' },
+          { label: 'Try the prediction tool', url: 'https://charbase.aira-holding.de/predict' },
+          { label: 'CharBase', url: 'https://charbase.aira-holding.de' }
+        ]
+      },
+      {
+        type: 'note',
+        items: [
+          'CharSage v0 predictions are research estimates, not advice for a specific field, and not suitable for regulatory, certification or carbon-credit decisions. Validation details for all 81 models are in the model card and in metrics/cv_results.csv on Hugging Face.'
+        ]
+      }
+    ]
+  },
   {
     slug: 'fluxa-foundation-models-on-fpga',
     title: 'Fluxa: time-series foundation models that run inside an FPGA',
@@ -312,16 +434,6 @@ export const posts: Post[] = [
     date: 'Coming soon',
     tags: ['AI COOP', 'Cooperatives'],
     excerpt: 'How cooperative principles can change for-profit business models by creating and optimizing large datasets that belong to their members.',
-    status: 'in-preparation',
-    blocks: []
-  },
-  {
-    slug: 'charsage',
-    title: 'CharSage: designing biochar with data',
-    author: 'AIRA Team',
-    date: 'Coming soon',
-    tags: ['CharSage', 'Biochar'],
-    excerpt: 'Why predicting biochar properties is the key to using biochar as a fossil-carbon substitute.',
     status: 'in-preparation',
     blocks: []
   },

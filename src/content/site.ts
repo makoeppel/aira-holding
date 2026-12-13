@@ -24,7 +24,10 @@ export const links = {
   biocharToday: 'https://biochartoday.com/blog/transitioning-the-biochar-industry-from-hardware-to-an-ai-optimized-future/',
   linkedin: 'https://www.linkedin.com/company/aira-holding-gmbh/',
   effcheck: 'https://effcheck.rlp.de/ueber-den-effcheck/effcheck-varianten/industrie-40',
-  biochar26: 'https://figshare.com/articles/poster/Building_Al_Together_How_the_Biochar_Industry_Uses_Shared_Data_to_Create_New_Revenue_Streams/35093716?file=71793457'
+  biochar26: 'https://figshare.com/articles/poster/Building_Al_Together_How_the_Biochar_Industry_Uses_Shared_Data_to_Create_New_Revenue_Streams/35093716?file=71793457',
+  charbase: 'https://charbase.aira-holding.de',
+  charsagePredict: 'https://charbase.aira-holding.de/predict',
+  charsageHf: 'https://huggingface.co/aira-holding/CharSage-v0'
 }
 
 // ---------------- Principles / values ----------------
@@ -204,8 +207,11 @@ export type Project = {
   short: string
   text: string
   tags: string[]
-  link?: { label: string, href?: string, to?: string }
+  link?: ProjectLink
+  links?: ProjectLink[]   // several links; takes precedence over `link`
 }
+// href: external URL; to: named route; path: internal path (e.g. a blog post)
+export type ProjectLink = { label: string, href?: string, to?: string, path?: string }
 
 export const projects: Project[] = [
   {
@@ -231,13 +237,31 @@ export const projects: Project[] = [
     link: { label: 'About EffCheck', href: links.effcheck }
   },
   {
+    id: 'charbase',
+    title: 'CharBase',
+    kind: 'Project',
+    status: 'active',
+    short: 'A harmonised database of 63,109 biochar-vs-control comparisons from 44 meta-analyses.',
+    text: 'CharBase collects the comparison-level data behind biochar meta-analyses, from crop yield and soil pH to greenhouse gases and contaminants, harmonises effect sizes and covariates, and links every record to its source. Explorer, map and predictions are free; the full database is available under a non-commercial research licence.',
+    tags: ['Biochar', 'Datasets', 'Meta-analysis'],
+    links: [
+      { label: 'Open CharBase', href: links.charbase },
+      { label: 'Read the blog post', path: '/blog/charbase' }
+    ]
+  },
+  {
     id: 'charsage',
     title: 'CharSage',
     kind: 'Project',
     status: 'active',
-    short: 'Predicting biochar properties for their intended application.',
-    text: 'CharSage combines curated biochar datasets (CharBase) with machine learning to predict biochar properties from feedstock and process conditions, so that biochar can be designed for its application, from soil to materials.',
-    tags: ['Biochar', 'Datasets', 'Property prediction']
+    short: 'Predicting what biochar does in a given soil, crop and climate.',
+    text: 'CharSage trains machine-learning models on CharBase so that biochar can be designed for its application. CharSage v0, 81 baseline models for crop, soil and emission outcomes, is available on Hugging Face and runs in the browser next to the comparable CharBase evidence; it is the benchmark for the CharSage foundation model.',
+    tags: ['Biochar', 'Machine learning', 'Hugging Face'],
+    links: [
+      { label: 'CharSage v0 on Hugging Face', href: links.charsageHf },
+      { label: 'Try the predictor', href: links.charsagePredict },
+      { label: 'Read the blog post', path: '/blog/charsage' }
+    ]
   },
   {
     id: 'site-suitability',

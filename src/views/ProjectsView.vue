@@ -78,30 +78,35 @@
                 </v-chip>
               </div>
               <div
-                v-if="p.link"
-                class="mt-auto pt-3"
+                v-if="p.links || p.link"
+                class="mt-auto pt-3 d-flex flex-column align-start"
               >
-                <v-btn
-                  v-if="p.link.to"
-                  variant="text"
-                  color="primary"
-                  class="text-none px-0"
-                  :to="{ name: p.link.to }"
+                <template
+                  v-for="l in (p.links ?? [p.link!])"
+                  :key="l.label"
                 >
-                  {{ p.link.label }} →
-                </v-btn>
-                <v-btn
-                  v-else
-                  variant="text"
-                  color="primary"
-                  class="text-none px-0"
-                  :href="p.link.href"
-                  target="_blank"
-                  rel="noopener"
-                  append-icon="mdi-open-in-new"
-                >
-                  {{ p.link.label }}
-                </v-btn>
+                  <v-btn
+                    v-if="l.to || l.path"
+                    variant="text"
+                    color="primary"
+                    class="text-none px-0"
+                    :to="l.path ? l.path : { name: l.to }"
+                  >
+                    {{ l.label }} →
+                  </v-btn>
+                  <v-btn
+                    v-else
+                    variant="text"
+                    color="primary"
+                    class="text-none px-0"
+                    :href="l.href"
+                    target="_blank"
+                    rel="noopener"
+                    append-icon="mdi-open-in-new"
+                  >
+                    {{ l.label }}
+                  </v-btn>
+                </template>
               </div>
             </div>
           </v-col>
