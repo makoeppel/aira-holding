@@ -5,7 +5,7 @@
 // only links to sign-up / billing, so it holds no keys.
 // ---------------------------------------------------------------------
 
-export const studioUrl = 'https://mqtt.aira-holding.de'
+export const studioUrl = 'https://ks.aira-holding.de'
 
 export const studioLinks = {
   app: `${studioUrl}/`,

@@ -6,6 +6,8 @@
     // Kolibri Studio product page: hero -> pipeline -> capabilities ->
     // Fluxa highlight -> targets -> pricing -> FAQ -> call to action
     // ---------------------------------------------------------------
+    const base = import.meta.env.BASE_URL
+
     const scrollTo = (id: string) => {
         document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
@@ -35,8 +37,17 @@
         md="6"
         class="pr-md-8"
       >
-        <div class="aira-tag mb-4">
-          Kolibri Studio
+        <div class="d-flex align-center ga-3 mb-4">
+          <img
+            :src="`${base}kolibri-studio/ks_logo.svg`"
+            alt="Kolibri Studio logo"
+            class="ks-mark"
+            width="48"
+            height="48"
+          >
+          <div class="aira-tag">
+            Kolibri Studio
+          </div>
         </div>
         <h1 class="aira-hero-title mb-5">
           From data to
@@ -367,6 +378,7 @@
 
 <style scoped>
 .studio-page { max-width: 1280px; margin: 0 auto; }
+.ks-mark { border: 3px solid var(--nb-ink); box-shadow: 4px 4px 0 var(--nb-ink); }
 .hero-row { min-height: calc(90vh - var(--v-layout-top)); }
 .section-head { max-width: 760px; }
 
