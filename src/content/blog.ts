@@ -32,8 +32,91 @@ import examples from '@/assets/blog/examples.png'
 import finetune from '@/assets/blog/finetune.png'
 import charbaseSites from '@/assets/blog/charbase-sites.png'
 import charsagePredObs from '@/assets/blog/charsage-pred-obs.png'
+import charsageTvsV0 from '@/assets/blog/charsage-t-vs-v0.png'
+import charsageTCalibration from '@/assets/blog/charsage-t-calibration.png'
 
 export const posts: Post[] = [
+  {
+    slug: 'charsage-t',
+    title: 'CharSage-T v1: one transformer for 81 biochar outcomes',
+    author: 'Marius Snella Köppel',
+    date: 'December 2026',
+    tags: ['CharSage', 'Biochar', 'Machine learning', 'Transformer', 'Hugging Face'],
+    excerpt: 'CharSage-T v1 is a transformer that learns all 81 CharBase outcomes at once and states how uncertain it is. On studies it has never seen, it beats our CharSage v0 baseline on 59 of 81 outcomes, and its prediction intervals hold what they promise. It is a step towards a CharSage foundation model, not yet one, and we explain why.',
+    status: 'published',
+    blocks: [
+      { type: 'p', text: 'With CharSage v0 we set a benchmark: 81 separate tree models, one per outcome, trained on CharBase. They fit the published studies well but mostly failed on studies they had not seen. CharSage-T v1 is our first attempt to do better with a different kind of model: one transformer that learns crop yield, soil chemistry, emissions and 78 other outcomes together, and that reports an uncertainty with every prediction.' },
+      {
+        type: 'ul',
+        items: [
+          'On held-out studies, v1 beats v0 on 59 of the 81 outcomes. The largest gains are for crop yield (R² 0.02 → 0.08), soil organic matter (0.06 → 0.22) and outcomes with little data.',
+          'Its 80 % and 90 % prediction intervals contain 85 % and 90 % of the results from studies it has never seen.',
+          'v0 stays better for soil pH and available phosphorus; the average of both models is best there.',
+          'Absolute skill on new studies is still low. Most of the variation between studies is not explained by what the meta-analyses report.',
+          'The weights are on Hugging Face under CC BY-NC 4.0, with a stand-alone Python script and ONNX files.'
+        ]
+      },
+      { type: 'h2', text: 'How it works' },
+      { type: 'p', text: 'A transformer reads a comparison as a set of tokens, much as a language model reads words. Each of the 31 covariates in CharBase (biochar properties, application rate, soil, crop, experiment type, climate and location) becomes one token; a missing value becomes a learned "missing" token, which matters because most covariates are missing in most rows. Two more tokens name the outcome and hold the effect to be predicted. Attention lets every covariate inform every other, and all 81 outcomes share the same network, so an outcome with 200 comparisons can borrow what the model learned from crop yield or soil pH.' },
+      { type: 'p', text: 'Three details made the difference. First, a shared network alone did not work: with one output for 81 outcomes it fitted none of them well. Each outcome now reads the shared representation with its own small set of weights. Second, where the data hold no signal for an outcome, the model is pulled back towards that outcome\'s average effect, by an amount measured on studies kept out of training. Third, v1 is an ensemble of five networks of 171,000 parameters each; their spread and their own variance estimates give the prediction interval.' },
+      { type: 'h2', text: 'What changed against v0' },
+      { type: 'p', text: 'We scored both models on exactly the same split: five folds in which every primary study, 2,477 in total, is either completely in training or completely in the test set. Because the folds differ from the ones in the v0 post, the v0 numbers here differ slightly from that post.' },
+      {
+        type: 'image',
+        src: charsageTvsV0,
+        alt: 'Scatter plot of leave-study-out R² per outcome for CharSage-T against CharSage v0, and strip plot of R² for five models.',
+        caption: 'Left: leave-study-out R² for each of the 81 outcomes, CharSage-T against v0; dark points are outcomes where the transformer is better, point size grows with the number of comparisons, open circles are clipped at −0.4. Right: the same R² values for predicting each outcome\'s average effect, v0, a pretrained transformer, CharSage-T v1, and the average of v0 and v1; bars are medians.'
+      },
+      {
+        type: 'table',
+        head: ['Outcome (held-out studies)', 'comparisons', 'studies', 'R² v1', 'R² v0'],
+        rows: [
+          ['Crop yield', '5,121', '806', '0.08', '0.02'],
+          ['Soil pH', '5,015', '1,083', '0.17', '0.20'],
+          ['Soil organic matter', '695', '138', '0.22', '0.06'],
+          ['N₂O emission', '1,529', '306', '0.03', '−0.02'],
+          ['Available phosphorus', '913', '187', '0.08', '0.13'],
+          ['Median of 81 outcomes', '', '', '−0.01', '−0.04']
+        ],
+        caption: 'R² on studies the models never saw. Predicting each outcome\'s average effect gives a median of −0.03. The transformer is better on 59 of 81 outcomes (Wilcoxon signed-rank test, p ≈ 10⁻⁵).'
+      },
+      { type: 'p', text: 'One result looks paradoxical: within the published studies, v1 is much worse than v0 (median R² 0.08 against 0.34 when rows of the same study can sit in training and test). v1 memorises individual experiments far less. That costs nothing at a new site, which is the only situation in which a prediction is useful.' },
+      { type: 'h2', text: 'Uncertainty you can check' },
+      {
+        type: 'image',
+        src: charsageTCalibration,
+        alt: 'Calibration curve of CharSage-T prediction intervals and 90 % interval coverage per outcome.',
+        caption: 'Left: share of held-out comparisons inside the predicted interval, for nominal coverages from 10 % to 98 %; the dashed line is perfect calibration. Right: coverage of the 90 % interval for each outcome against its number of comparisons.'
+      },
+      { type: 'p', text: 'Take the wheat example from the v0 post: neutral soil (pH 7), 1 t/ha of wood biochar made at 750 °C, 120 kg N/ha, field trial. v0 predicted +13.4 %. v1 predicts +11.2 %, with an 80 % interval from −15 % to +45 %. The central value barely moves, but the interval now says what the comparable evidence says: the closest CharBase comparisons have median effects between 0 % and +6 %, and a third of them show no yield gain. For a single field, a yield loss is as plausible as a large gain.' },
+      { type: 'h2', text: 'What did not work, yet' },
+      {
+        type: 'ul',
+        items: [
+          'Self-supervised pretraining: teaching the network to fill in masked covariates before training it on effects did not help (median R² −0.02 against −0.01 without pretraining). As a by-product it imputes biochar and soil properties only about as well as medians per feedstock and pyrolysis temperature.',
+          'Learning from a new site: if five measured results from the new study are known, shifting the prediction by their average deviation raises the held-out R² for crop yield from 0.07 to 0.13 and for soil organic matter from 0.19 to 0.29. With only one or two results the shift does more harm than good.'
+        ]
+      },
+      { type: 'h2', text: 'Is this a foundation model?' },
+      { type: 'p', text: 'Not yet. A foundation model learns general structure from far more, and more varied, data than any single task provides, and then adapts quickly to new tasks. With CharBase alone the pretraining step brought nothing: the covariates are too sparse, and most of the remaining variation lies between studies, in things the meta-analyses do not record. A bigger network will not change that; more and different data will. That means measured soil and biochar properties, weather and management for each trial, and results from operators and field trials, pooled under fair rules as in our AI COOP concept. The few-shot result points the same way: five measurements from your own site already help.' },
+      { type: 'p', text: 'Until then, CharSage-T v1 is the better prior for a new site than v0, with an honest interval around it. The prediction tool on CharBase still runs v0 next to the comparable evidence; v1 runs with the Python script on Hugging Face.' },
+      {
+        type: 'links',
+        items: [
+          { label: 'CharSage-T v1 on Hugging Face', url: 'https://huggingface.co/aira-holding/CharSage-T-v1' },
+          { label: 'CharSage v0 on Hugging Face', url: 'https://huggingface.co/aira-holding/CharSage-v0' },
+          { label: 'Try the prediction tool (v0)', url: 'https://charbase.aira-holding.de/predict' },
+          { label: 'CharBase', url: 'https://charbase.aira-holding.de' }
+        ]
+      },
+      {
+        type: 'note',
+        items: [
+          'CharSage-T v1 predictions are research estimates, not advice for a specific field, and not suitable for regulatory, certification or carbon-credit decisions. Model design choices were made while looking at one of the five test folds, so the v1 scores may be slightly optimistic. Per-outcome results, the few-shot and imputation tests are in the metrics folder of the model on Hugging Face.'
+        ]
+      }
+    ]
+  },
   {
     slug: 'charbase',
     title: 'CharBase: 63,109 biochar experiments in one database',

@@ -27,7 +27,8 @@ export const links = {
   biochar26: 'https://figshare.com/articles/poster/Building_Al_Together_How_the_Biochar_Industry_Uses_Shared_Data_to_Create_New_Revenue_Streams/35093716?file=71793457',
   charbase: 'https://charbase.aira-holding.de',
   charsagePredict: 'https://charbase.aira-holding.de/predict',
-  charsageHf: 'https://huggingface.co/aira-holding/CharSage-v0'
+  charsageHf: 'https://huggingface.co/aira-holding/CharSage-v0',
+  charsageTHf: 'https://huggingface.co/aira-holding/CharSage-T-v1'
 }
 
 // ---------------- Principles / values ----------------
@@ -255,12 +256,14 @@ export const projects: Project[] = [
     kind: 'Project',
     status: 'active',
     short: 'Predicting what biochar does in a given soil, crop and climate.',
-    text: 'CharSage trains machine-learning models on CharBase so that biochar can be designed for its application. CharSage v0, 81 baseline models for crop, soil and emission outcomes, is available on Hugging Face and runs in the browser next to the comparable CharBase evidence; it is the benchmark for the CharSage foundation model.',
+    text: 'CharSage trains machine-learning models on CharBase so that biochar can be designed for its application. CharSage-T v1, one transformer for all 81 crop, soil and emission outcomes, predicts new studies better than the v0 baseline on 59 of 81 outcomes and reports calibrated uncertainty. Both are on Hugging Face; v0 runs in the browser next to the comparable CharBase evidence. Together they are the benchmark for the CharSage foundation model.',
     tags: ['Biochar', 'Machine learning', 'Hugging Face'],
     links: [
+      { label: 'CharSage-T v1 on Hugging Face', href: links.charsageTHf },
       { label: 'CharSage v0 on Hugging Face', href: links.charsageHf },
       { label: 'Try the predictor', href: links.charsagePredict },
-      { label: 'Read the blog post', path: '/blog/charsage' }
+      { label: 'Read about v1', path: '/blog/charsage-t' },
+      { label: 'Read about v0', path: '/blog/charsage' }
     ]
   },
   {
